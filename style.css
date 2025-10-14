@@ -1,0 +1,103 @@
+:root {
+    --primary-green: #C4F82A;
+    --dark-bg: #101214;
+    --card-bg: #1A1D1F;
+    --light-text: #FFFFFF;
+    --gray-text: #9CA3AF;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #050607;
+}
+
+.page {
+    width: 210mm;
+    height: 297mm;
+    margin: 2rem auto;
+    overflow: hidden;
+    position: relative;
+    background-color: var(--dark-bg);
+    color: var(--light-text);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+    transition: transform 0.3s ease-in-out;
+}
+
+.page:hover {
+    transform: scale(1.01);
+}
+
+.page-1 {
+    background-image: url('https://r2.flowith.net/files/png/W7Q54-catalogo_capa_piloto_moderno_index_0@1024x1536.png');
+}
+
+.bg-primary-green {
+    background-color: var(--primary-green);
+}
+
+.text-dark-bg {
+    color: var(--dark-bg);
+}
+
+#print-button {
+    z-index: 100;
+}
+
+
+@media print {
+    @page {
+        size: A4;
+        margin: 0;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        background: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .main-content {
+        margin: 0;
+        padding: 0;
+    }
+
+    .page {
+        margin: 0;
+        box-shadow: none;
+        page-break-after: always;
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+        transform: scale(1) !important;
+    }
+
+    .page:last-child {
+        page-break-after: auto;
+    }
+
+    #print-button {
+        display: none;
+    }
+}
+
+@media (max-width: 820px) { /* Approximate width of 210mm */
+    .page {
+        width: 100%;
+        height: auto;
+        min-height: 297mm;
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+        margin-bottom: 2rem;
+    }
+
+    .page:hover {
+        transform: none;
+    }
+
+    .main-content {
+        width: 100%;
+    }
+}
