@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clean Helmets - Editor de Capacetes IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #C4F82A;
+            --dark-bg: #101214;
+            --card-bg: #1A1D1F;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #050607;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-green);
+            color: var(--dark-bg);
+            font-weight: 700;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(196, 248, 42, 0.5);
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(196, 248, 42, 0.1);
+        }
+        
+        #canvas-container {
+            position: relative;
+            max-width: 100%;
+            margin: 0 auto;
+            background: #000;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        
+        #helmet-canvas {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .color-picker {
+            width: 50px;
+            height: 50px;
+            border-radius: 0.5rem;
+            border: 2px solid var(--primary-green);
+            cursor: pointer;
+        }
+        
+        .preset-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            background: var(--card-bg);
+            border: 2px solid transparent;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .preset-btn:hover {
+            border-color: var(--primary-green);
+            transform: translateY(-2px);
+        }
+        
+        .preset-btn.active {
+            border-color: var(--primary-green);
+            background: rgba(196, 248, 42, 0.1);
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--primary-green);
+        }
+        
+        .upload-zone {
+            border: 3px dashed var(--primary-green);
+            border-radius: 1rem;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-zone:hover {
+            background: rgba(196, 248, 42, 0.05);
+            border-color: #fff;
+        }
+        
+        .upload-zone.dragover {
+            background: rgba(196, 248, 42, 0.1);
+            border-color: #fff;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Header -->
+    <header class="border-b border-gray-800 bg-[#101214]">
+        <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <img src="https://r2.flowith.net/files/c39b68b0-8843-4260-b21e-c110def96bc6/3DLK4-1757947090986@1782x1488.png" alt="Clean Helmets" class="h-12">
+                <div>
+                    <h1 class="text-2xl font-black" style="color: var(--primary-green);">EDITOR DE CAPACETES</h1>
+                    <p class="text-sm text-gray-400">Powered by Clean Helmets IA</p>
+                </div>
+            </div>
+            <a href="index.html" class="text-gray-400 hover:text-white transition">← Voltar</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Panel - Controls -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Upload Section -->
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4" style="color: var(--primary-green);">📸 Upload do Capacete</h2>
+                    <div id="upload-zone" class="upload-zone">
+                        <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <p class="text-gray-300 mb-2">Arraste uma imagem ou clique para selecionar</p>
+                        <p class="text-sm text-gray-500">PNG, JPG até 10MB</p>
+                    </div>
+                    <input type="file" id="file-input" accept="image/*" class="hidden">
+                </div>
+
+                <!-- Presets -->
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4" style="color: var(--primary-green);">🎨 Estilos Predefinidos</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="preset-btn" data-preset="clean">Clean Helmets</button>
+                        <button class="preset-btn" data-preset="redbull">Red Bull</button>
+                        <button class="preset-btn" data-preset="monster">Monster</button>
+                        <button class="preset-btn" data-preset="racing">Racing Pro</button>
+                    </div>
+                </div>
+
+                <!-- Color Controls -->
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4" style="color: var(--primary-green);">🎨 Cores</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm mb-2">Cor Principal</label>
+                            <input type="color" id="primary-color" class="color-picker" value="#C4F82A">
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-2">Cor Secundária</label>
+                            <input type="color" id="secondary-color" class="color-picker" value="#000000">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4" style="color: var(--primary-green);">✨ Efeitos</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm mb-2">Brilho: <span id="brightness-value">100</span>%</label>
+                            <input type="range" id="brightness" min="50" max="150" value="100">
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-2">Contraste: <span id="contrast-value">100</span>%</label>
+                            <input type="range" id="contrast" min="50" max="200" value="100">
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-2">Saturação: <span id="saturation-value">100</span>%</label>
+                            <input type="range" id="saturation" min="0" max="200" value="100">
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-2">Matiz: <span id="hue-value">0</span>°</label>
+                            <input type="range" id="hue" min="0" max="360" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text/Number -->
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4" style="color: var(--primary-green);">🔢 Texto/Número</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm mb-2">Texto</label>
+                            <input type="text" id="helmet-text" placeholder="Ex: 30" class="w-full bg-[#050607] border border-gray-700 rounded px-3 py-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-2">Tamanho: <span id="text-size-value">48</span>px</label>
+                            <input type="range" id="text-size" min="20" max="120" value="48">
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-2">Cor do Texto</label>
+                            <input type="color" id="text-color" class="color-picker" value="#FFFFFF">
+                        </div>
+                        <button id="add-text-btn" class="btn-primary w-full">Adicionar Texto</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Panel - Canvas -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="card">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold" style="color: var(--primary-green);">🏍️ Preview do Capacete</h2>
+                        <div class="flex gap-2">
+                            <button id="reset-btn" class="px-4 py-2 bg-gray-700 rounded hover:bg-gray-600 transition">🔄 Resetar</button>
+                            <button id="export-btn" class="btn-primary">💾 Exportar HD</button>
+                        </div>
+                    </div>
+                    
+                    <div id="canvas-container">
+                        <canvas id="helmet-canvas" width="1200" height="900"></canvas>
+                    </div>
+                    
+                    <div class="mt-4 p-4 bg-[#050607] rounded">
+                        <p class="text-sm text-gray-400">
+                            💡 <strong>Dica:</strong> Faça upload de uma imagem de capacete para começar a editar. 
+                            Use os controles à esquerda para aplicar cores, efeitos e adicionar textos.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- AI Prompt Generator -->
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4" style="color: var(--primary-green);">🤖 Gerador de Prompt IA</h2>
+                    <p class="text-sm text-gray-400 mb-4">
+                        Descreva como você quer editar o capacete e geramos o prompt perfeito para IA:
+                    </p>
+                    <textarea id="ai-description" rows="3" class="w-full bg-[#050607] border border-gray-700 rounded px-3 py-2 text-white mb-4" placeholder="Ex: Quero um capacete branco com detalhes verdes e azuis, estilo Clean Helmets, com meu número 30 no topo"></textarea>
+                    <button id="generate-prompt-btn" class="btn-primary w-full mb-4">✨ Gerar Prompt IA</button>
+                    
+                    <div id="generated-prompt" class="hidden">
+                        <label class="block text-sm mb-2 font-bold">Prompt Gerado:</label>
+                        <div class="bg-[#050607] border border-[var(--primary-green)] rounded p-4">
+                            <p id="prompt-text" class="text-sm text-gray-300 mb-3"></p>
+                            <button id="copy-prompt-btn" class="px-4 py-2 bg-gray-700 rounded hover:bg-gray-600 transition text-sm">
+                                📋 Copiar Prompt
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="border-t border-gray-800 mt-12 py-6">
+        <div class="container mx-auto px-4 text-center text-gray-400 text-sm">
+            <p>Clean Helmets © 2025 - Editor de Capacetes com IA</p>
+            <p class="mt-2">WhatsApp: +55 51 9553-6551 | Instagram: @clean.helmets</p>
+        </div>
+    </footer>
+
+    <script src="editor.js"></script>
+</body>
+</html>
